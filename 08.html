@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Current Status of AI Utilization in the Marine Sector</title>
+    <style>
+        * {
+            margin: 0; 
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+            overflow: hidden;
+            background: #0a1628;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #0a0f1b;
+
+        }
+        
+        /* 컨텐츠 영역 제한 */
+        .content-area {
+            width: 1505px;
+            height: 846px;
+            position: relative;
+            max-width: 100vw;
+            max-height: 100vh;
+        }
+        
+        /* 반응형 스케일링 */
+        @media screen {
+            .content-area {
+                transform-origin: center center;
+                transform: scale(min(calc(100vw / 2520), calc(100vh / 846)));
+            }
+        }
+        
+        /* 배경 파도 애니메이션 */
+        .wave-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.15;
+        }
+        
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 150, 255, 0.1) 50%, transparent 70%);
+            animation: wave-motion 20s infinite ease-in-out;
+        }
+        
+        .wave:nth-child(2) {
+            animation-delay: -5s;
+            opacity: 0.5;
+        }
+        
+        .wave:nth-child(3) {
+            animation-delay: -10s;
+            opacity: 0.3;
+        }
+        
+        @keyframes wave-motion {
+            0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            33% { transform: translate(-45%, -55%) scale(1.1) rotate(120deg); }
+            66% { transform: translate(-55%, -45%) scale(0.9) rotate(240deg); }
+        }
+        
+        /* 디지털 그리드 */
+        .digital-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 183, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 183, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-move 20s linear infinite;
+        }
+        
+        @keyframes grid-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* AI 네트워크 노드 */
+        .ai-nodes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .node {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(0, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            animation: float 10s infinite ease-in-out;
+        }
+        
+        .node::after {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.3), transparent);
+            transform-origin: left center;
+            animation: connect 8s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-10px); }
+            75% { transform: translateY(-10px) translateX(20px); }
+        }
+        
+        @keyframes connect {
+            0%, 100% { opacity: 0; transform: rotate(0deg) scaleX(0); }
+            50% { opacity: 1; transform: rotate(360deg) scaleX(1); }
+        }
+        
+        /* 플로팅 AX 텍스트 */
+        .floating-ax {
+            position: absolute;
+            font-size: 200px;
+            font-weight: 900;
+            color: rgba(0, 255, 255, 0.05);
+            animation: floatAX 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        .floating-ax.left {
+            top: 20%;
+            left: -50px;
+        }
+        
+        .floating-ax.right {
+            bottom: 20%;
+            right: -50px;
+            animation-delay: -7.5s;
+        }
+        
+        @keyframes floatAX {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+        
+        /* 데이터 플로우 라인 */
+        .data-flow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+        
+        .flow-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00e5ff, transparent);
+            animation: flowMove 10s linear infinite;
+        }
+        
+        .flow-line:nth-child(1) { top: 20%; width: 300px; animation-duration: 8s; }
+        .flow-line:nth-child(2) { top: 40%; width: 400px; animation-duration: 10s; animation-delay: -2s; }
+        .flow-line:nth-child(3) { top: 60%; width: 350px; animation-duration: 9s; animation-delay: -4s; }
+        .flow-line:nth-child(4) { top: 80%; width: 450px; animation-duration: 11s; animation-delay: -6s; }
+        
+        @keyframes flowMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(calc(100% + 100px)); }
+        }
+
+        /* 메인 콘텐츠 */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            text-align: left;
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 62px;
+            animation: fadeInUp 2s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header-section {
+            margin-bottom: 17px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .main-title {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d4ff, #0099ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: -0.8px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #8ca0b8;
+            font-weight: 400;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            height: 100%;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .ai-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            border: 0.8px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1.3px;
+            background: linear-gradient(90deg, #00d4ff, #0099ff);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .ai-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .ai-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .card-header {
+            margin-bottom: 9px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .card-icon {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #00d4ff, #0066cc);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #ffffff;
+            flex: 1;
+        }
+
+        .card-content {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #b8c5d6;
+            margin-bottom: 9px;
+            flex: 1;
+        }
+
+        .card-highlight {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 6px 11px;
+            border-radius: 8px;
+            margin: 6px 0;
+            border-left: 2.4px solid #00d4ff;
+            font-size: 14px;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            background: rgba(0, 153, 255, 0.2);
+            border-radius: 16px;
+            color: #00d4ff;
+            font-size: 11px;
+            margin-right: 6px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .image-container {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 6px 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 65px;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-9px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(9px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        .stats-number {
+            font-size: 22px;
+            font-weight: 700;
+            color: #00d4ff;
+            margin-right: 6px;
+        }
+
+        .decorative-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 0.4px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 작은 텍스트 크기 조정 */
+        .small-text {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- 컨텐츠 영역 제한 -->
+        <div class="content-area">
+            <!-- 배경 효과들 -->
+            <div class="wave-background">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+                        
+            <div class="data-flow">
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+            </div>
+            
+            <div class="ai-nodes">
+                <div class="node" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+                <div class="node" style="top: 30%; right: 20%; animation-delay: -3s;"></div>
+                <div class="node" style="bottom: 35%; left: 12%; animation-delay: -6s;"></div>
+                <div class="node" style="bottom: 25%; right: 18%; animation-delay: -9s;"></div>
+                <div class="node" style="top: 55%; left: 8%; animation-delay: -12s;"></div>
+                <div class="node" style="top: 45%; right: 10%; animation-delay: -15s;"></div>
+            </div>
+            
+            <div class="floating-ax left">AX@MARITIME</div>
+            <div class="floating-ax right">AX@MARITIME</div>
+            
+            <!-- 메인 콘텐츠 -->
+            <div class="content-wrapper">
+                <div class="content-grid">
+                    <div class="ai-card">
+                        <div class="card-header">
+                            <div class="card-icon">🌊</div>
+                            <h3 class="card-title">Typhoon Track Prediction</h3>
+                        </div>
+                        <div class="card-content">
+                           <strong>NOAA HAFS 시스템</strong><br>
+                            2023년 도입된 Hurricane Analysis and Forecast System은 AI 기반 대기-해양 결합 모델로 태풍의 강도와 경로를 실시간 예측
+                        </div>
+                        <div class="card-highlight">
+                            <span class="stats-number">10–15%</span>예측 정확도 향상
+                        </div>
+                        <div class="image-container">
+                            <img src="https://raw.githubusercontent.com/Hyongmo/busan-ocean-ai-images/main/HAFS%20태풍%20경로%20예측%20예시.png" alt="HAFS Typhoon Track Prediction" />
+                        </div>
+                        <div class="card-content small-text">
+                            • 고해상도 수치 모델과 머신러닝 융합<br>
+                            • 태풍 중심 위치 오차 평균 20km 감소<br>
+                            • 72시간 예측 신뢰도 대폭 개선
+                        </div>
+                        <div>
+                            <span class="tech-badge">머신러닝</span>
+                            <span class="tech-badge">실시간 분석</span>
+                            <span class="tech-badge">위성데이터</span>
+                        </div>
+                    </div>
+
+                    <div class="ai-card">
+                        <div class="card-header">
+                            <div class="card-icon">🐠</div>
+                            <h3 class="card-title">해양 생태계 모니터링</h3>
+                        </div>
+                        <div class="card-content">
+                            <strong>CoralNet & Wildbook 플랫폼</strong><br>
+                            AI 기반 이미지 인식 기술로 산호초 건강도 평가, 해양 생물 개체 식별, 서식지 변화를 자동으로 추적하는 시스템
+                        </div>
+                        <div class="image-container">
+                            <img src="https://raw.githubusercontent.com/Hyongmo/busan-ocean-ai-images/main/coralnet.png" alt="CoralNet marine life monitoring" />
+                        </div>
+                        <div class="card-highlight">
+                            개별 동물 식별 정확도 <span class="stats-number">95%</span> 달성
+                        </div>
+                       <div class="card-content small-text">
+                            • 딥러닝으로 수천 종의 해양생물 자동 분류<br>
+                            • 개체별 고유 패턴 인식으로 이동 경로 추적<br>
+                            • 인간 활동이 생태계에 미치는 영향 정량 분석
+                        </div>
+                        <div>
+                            <span class="tech-badge">컴퓨터 비전</span>
+                            <span class="tech-badge">딥러닝</span>
+                            <span class="tech-badge">패턴인식</span>
+                        </div>
+                    </div>
+
+                    <div class="ai-card">
+                        <div class="card-header">
+                            <div class="card-icon">🛰️</div>
+                            <h3 class="card-title">디지털 트윈 & 불법어업 추적</h3>
+                        </div>
+                        <div class="card-content">
+                            <strong>EU DTO & Global Fishing Watch</strong><br>
+                            초고해상도 해양 디지털 트윈과 위성 AI를 활용한 실시간 해양 모니터링 및 불법어업 감시 시스템
+                        </div>
+                        <div class="card-highlight">
+                            <span class="stats-number">75%</span>미신고 불법어선 AI로 추적 성공
+                        </div>
+                        <div class="card-content small-text" style="margin-bottom: 4px;">
+                            • EU DTO: 4km 이하 격자로 수십 년 해양 데이터 재구성<br>
+                            • Copernicus·EMODnet 실측 + AI 예측 모델 통합<br>
+                            • GFW: 위성사진 머신러닝으로 24시간 감시체계 구축<br>
+                            • 양식장 최적 위치 선정 및 해양재해 예방 활용
+                        </div>
+                        <div class="video-container">
+                            <iframe src="https://www.youtube.com/embed/8_R5kxIb4ag?autoplay=1&mute=1&loop=1&playlist=8_R5kxIb4ag" 
+                                    title="EU Digital Twin Ocean" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <span class="tech-badge">위성 AI</span>
+                            <span class="tech-badge">디지털트윈</span>
+                            <span class="tech-badge">3D 격자예측</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="decorative-line"></div>
+            </div>
+        </div>
+    </div>
+<!-- SLIDES_NAV_BEGIN -->
+<script>
+(function () {
+  try {
+    const slides = [
+      "01.html",
+      "02.html",
+      "03.html",
+      "04.html",
+      "05.html",
+      "06.html",
+      "07.html",
+      "08.html",
+      "09.html",
+      "10.html",
+      "11.html",
+      "12.html",
+      "13.html",
+      "14.html",
+      "15.html",
+      "16.html",
+      "17.html",
+      "18.html",
+      "19.html",
+      "20.html",
+      "21.html",
+      "22.html",
+      "23.html",
+      "24.html",
+      "25.html",
+      "26.html",
+      "27.html",
+      "28.html",
+      "29.html"
+    ];
+
+    const current = decodeURIComponent(window.location.pathname.split('/').pop() || '');
+    // NFC 매칭
+    const toNFC = s => (String.prototype.normalize ? s.normalize('NFC') : s);
+    const slidesN = slides.map(toNFC);
+    let idx = slidesN.indexOf(toNFC(current));
+
+    // 못 찾았을 때도 UX 안전하게 0으로 보정
+    if (idx < 0) idx = 0;
+
+    function go(i) {
+      const target = slides[(i + slides.length) % slides.length];
+      if (target) window.location.href = target;
+    }
+    function next() { go(idx + 1); }
+    function prev() { go(idx - 1); }
+
+    window.addEventListener('keydown', function (e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const editable = e.target && (e.target.isContentEditable || ['input','textarea','select'].includes(tag));
+      if (editable) return;
+
+      if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+      else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') { e.preventDefault(); go(0); }
+      else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+      const interactive = e.target.closest && e.target.closest('a,button,input,textarea,select,video,audio,label,svg');
+      if (!interactive) next();
+    });
+
+    const hud = document.createElement('div');
+    hud.setAttribute('data-slide-hud', '1');
+    Object.assign(hud.style, {
+      position: 'fixed', right: '16px', bottom: '12px',
+      padding: '6px 10px', fontSize: '13px', lineHeight: '1.2',
+      borderRadius: '10px', background: 'rgba(0,0,0,0.35)', color: '#fff',
+      backdropFilter: 'blur(3px)', zIndex: 9999, userSelect: 'none', pointerEvents: 'none'
+    });
+    hud.textContent = ((idx + 1) + ' / ' + slides.length) + '  •  ← / → or click';
+    document.body.appendChild(hud);
+
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = slides[(idx + 1) % slides.length];
+    document.head.appendChild(link);
+
+  } catch (err) {
+    console && console.warn && console.warn('Slide nav error:', err);
+  }
+})();
+</script>
+<!-- SLIDES_NAV_END -->
+</body>
+</html>

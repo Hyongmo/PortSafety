@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipping AI of Korea Overview</title>
+    <style>
+        * {
+            margin: 0; 
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+            overflow: hidden;
+            background: #0a1628;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #0a0f1b;
+        }
+        
+        /* 컨텐츠 영역 제한 */
+        .content-area {
+            width: 1505px;
+            height: 846px;
+            position: relative;
+            max-width: 100vw;
+            max-height: 100vh;
+        }
+        
+        /* 반응형 스케일링 */
+        @media screen {
+            .content-area {
+                transform-origin: center center;
+                transform: scale(min(calc(100vw / 2520), calc(100vh / 846)));
+            }
+        }
+        
+        /* 배경 파도 애니메이션 */
+        .wave-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.15;
+        }
+        
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 150, 255, 0.1) 50%, transparent 70%);
+            animation: wave-motion 20s infinite ease-in-out;
+        }
+        
+        .wave:nth-child(2) {
+            animation-delay: -5s;
+            opacity: 0.5;
+        }
+        
+        .wave:nth-child(3) {
+            animation-delay: -10s;
+            opacity: 0.3;
+        }
+        
+        @keyframes wave-motion {
+            0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            33% { transform: translate(-45%, -55%) scale(1.1) rotate(120deg); }
+            66% { transform: translate(-55%, -45%) scale(0.9) rotate(240deg); }
+        }
+        
+        /* 디지털 그리드 */
+        .digital-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 183, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 183, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-move 20s linear infinite;
+        }
+        
+        @keyframes grid-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* AI 네트워크 노드 */
+        .ai-nodes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .node {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(0, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            animation: float 10s infinite ease-in-out;
+        }
+        
+        .node::after {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.3), transparent);
+            transform-origin: left center;
+            animation: connect 8s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-10px); }
+            75% { transform: translateY(-10px) translateX(20px); }
+        }
+        
+        @keyframes connect {
+            0%, 100% { opacity: 0; transform: rotate(0deg) scaleX(0); }
+            50% { opacity: 1; transform: rotate(360deg) scaleX(1); }
+        }
+        
+        /* 플로팅 AX 텍스트 */
+        .floating-ax {
+            position: absolute;
+            font-size: 200px;
+            font-weight: 900;
+            color: rgba(0, 255, 255, 0.05);
+            animation: floatAX 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        .floating-ax.left {
+            top: 20%;
+            left: -50px;
+        }
+        
+        .floating-ax.right {
+            bottom: 20%;
+            right: -50px;
+            animation-delay: -7.5s;
+        }
+        
+        @keyframes floatAX {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+        
+        /* 데이터 플로우 라인 */
+        .data-flow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+        
+        .flow-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00e5ff, transparent);
+            animation: flowMove 10s linear infinite;
+        }
+        
+        .flow-line:nth-child(1) { top: 20%; width: 300px; animation-duration: 8s; }
+        .flow-line:nth-child(2) { top: 40%; width: 400px; animation-duration: 10s; animation-delay: -2s; }
+        .flow-line:nth-child(3) { top: 60%; width: 350px; animation-duration: 9s; animation-delay: -4s; }
+        .flow-line:nth-child(4) { top: 80%; width: 450px; animation-duration: 11s; animation-delay: -6s; }
+        
+        @keyframes flowMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(calc(100% + 100px)); }
+        }
+
+        /* 메인 콘텐츠 */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            text-align: left;
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 30px;
+            animation: fadeInUp 2s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 5fr 3fr;
+            gap: 46px;
+            flex: 1;
+            margin-top: 17px;
+        }
+        
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .status-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 24px 30px;
+            backdrop-filter: blur(10px);
+            animation: slideInFromLeft 1.2s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #00d4ff, #0066ff);
+        }
+        
+        .status-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #00d4ff;
+            margin-bottom: 14px;
+        }
+        
+        .status-text {
+            font-size: 19px;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+        
+        .tech-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 24px;
+        }
+        
+        .tech-item {
+            background: rgba(0, 212, 255, 0.08);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            animation: fadeInScale 1.5s ease-out;
+            animation-fill-mode: both;
+            transition: all 0.3s ease;
+        }
+        
+        .tech-item:hover {
+            transform: translateX(10px);
+            background: rgba(0, 212, 255, 0.12);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.2);
+        }
+        
+        .tech-item:nth-child(1) { animation-delay: 0.3s; }
+        .tech-item:nth-child(2) { animation-delay: 0.5s; }
+        .tech-item:nth-child(3) { animation-delay: 0.7s; }
+        .tech-item:nth-child(4) { animation-delay: 0.9s; }
+        
+        .tech-item-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tech-icon {
+            width: 24px;
+            height: 24px;
+            background: #00d4ff;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .tech-desc {
+            font-size: 18px;
+            color: #b0b0b0;
+        }
+        
+        .right-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: fadeInRight 1.3s ease-out;
+        }
+        
+        .image-container {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+            overflow: hidden;
+            animation: imageFloat 3s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 430px;
+            flex: 1;
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: auto;
+            max-height: 410px;
+            object-fit: contain;
+            border-radius: 12px;
+            filter: brightness(0.95);
+        }
+        
+        .future-outlook {
+            background: linear-gradient(135deg, rgba(0, 153, 255, 0.1), rgba(0, 212, 255, 0.05));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 30px 38px;
+            animation: pulseGlow 2s ease-in-out infinite;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .outlook-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: #00d4ff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .outlook-text {
+            font-size: 21px;
+            line-height: 1.7;
+            color: #ffffff;
+        }
+        
+        .outlook-text strong {
+            display: block;
+            margin-top: 14px;
+            font-size: 23px;
+            color: #00d4ff;
+        }
+        
+        .highlight {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .divider {
+            position: absolute;
+            top: 50%;
+            left: calc((5 / 8) * 100%); /* 전체 폭의 5/8 지점 = 5:3 경계선 위치 */
+            transform: translateY(-50%); /* 수직 중앙 정렬 */
+            width: 1.6px;
+            height: 80%;
+            background: linear-gradient(
+                180deg,
+                transparent,
+                rgba(96, 165, 250, 0.3),
+                transparent
+            );
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(96, 165, 250, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(96, 165, 250, 0);
+            }
+        }
+
+        .tech-badge {
+            display: inline-block;
+            background: rgba(96, 165, 250, 0.1);
+            border: 0.8px solid rgba(96, 165, 250, 0.3);
+            color: #93c5fd;
+            padding: 2px 8px;
+            border-radius: 9px;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- 컨텐츠 영역 제한 -->
+        <div class="content-area">
+            <!-- 배경 효과들 -->
+            <div class="wave-background">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+                        
+            <div class="data-flow">
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+            </div>
+            
+            <div class="ai-nodes">
+                <div class="node" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+                <div class="node" style="top: 30%; right: 20%; animation-delay: -3s;"></div>
+                <div class="node" style="bottom: 35%; left: 12%; animation-delay: -6s;"></div>
+                <div class="node" style="bottom: 25%; right: 18%; animation-delay: -9s;"></div>
+                <div class="node" style="top: 55%; left: 8%; animation-delay: -12s;"></div>
+                <div class="node" style="top: 45%; right: 10%; animation-delay: -15s;"></div>
+            </div>
+            
+            <div class="floating-ax left">AX@MARITIME</div>
+            <div class="floating-ax right">AX@MARITIME</div>
+            
+            <!-- 메인 콘텐츠 -->
+            <div class="content-wrapper">
+                <div class="main-content">
+
+                    <div class="left-section">
+                        
+                       <div class="status-card">
+                            <div class="status-title">📊 현재 상황</div>
+                            <div class="status-text">
+                                국내 항만분야 AI 활용은 <span class="highlight">개발 및 초기 적용 단계</span>에 있으며,
+                                안전·보안·자원관리 등 일부 분야에 집중되어 글로벌 선진 항만 대비 제한적 수준
+                            </div>
+                        </div>
+                        
+                        <div class="tech-list">
+                            <div class="tech-item">
+                                <div class="tech-item-title">
+                                    <span class="tech-icon">📦</span>
+                                    컨테이너 정렬 모니터링 시스템
+                                </div>
+                                <div class="tech-desc">AI 기반 실시간 컨테이너 배치 최적화</div>
+                            </div>
+                            
+                            <div class="tech-item">
+                                <div class="tech-item-title">
+                                    <span class="tech-icon">🚨</span>
+                                    항만 위험구역 침입자 경보 시스템
+                                </div>
+                                <div class="tech-desc">딥러닝 기반 위험구역 모니터링</div>
+                            </div>
+                            
+                            <div class="tech-item">
+                                <div class="tech-item-title">
+                                    <span class="tech-icon">🚗</span>
+                                    AI 기반 차량 하부 검색 시스템
+                                </div>
+                                <div class="tech-desc">자동화된 보안 검색 강화</div>
+                            </div>
+                            
+                            <div class="tech-item">
+                                <div class="tech-item-title">
+                                    <span class="tech-icon">🛡️</span>
+                                    스마트 안전관리 시스템
+                                </div>
+                                <div class="tech-desc">통합 안전 모니터링 플랫폼</div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="divider"></div>
+
+                    <div class="right-section">
+                        <div class="image-container">
+                            <img src="https://raw.githubusercontent.com/Hyongmo/busan-ocean-ai-images/main/%ED%95%AD%EB%A7%8C%EC%95%88%EC%A0%84%EC%8B%9C%EC%8A%A4%ED%85%9C.png" alt="Port Safety System">
+                        </div>
+                        
+                        <div class="future-outlook">
+                            <div class="outlook-title">
+                                🚀 향후 전망
+                            </div>
+                            <div class="outlook-text">
+                                AI 기술은 항만 운영 <span class="highlight">효율성, 안전성, 환경 친화성</span> 향상에 기여할 것으로 기대되며,
+                                <strong>국내 항만분야 AI 활용 범위는 지속적으로 확대</strong>될 전망
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- SLIDES_NAV_BEGIN -->
+<script>
+(function () {
+  try {
+    const slides = [
+      "01.html",
+      "02.html",
+      "03.html",
+      "04.html",
+      "05.html",
+      "06.html",
+      "07.html",
+      "08.html",
+      "09.html",
+      "10.html",
+      "11.html",
+      "12.html",
+      "13.html",
+      "14.html",
+      "15.html",
+      "16.html",
+      "17.html",
+      "18.html",
+      "19.html",
+      "20.html",
+      "21.html",
+      "22.html",
+      "23.html",
+      "24.html",
+      "25.html",
+      "26.html",
+      "27.html",
+      "28.html",
+      "29.html"
+    ];
+
+    const current = decodeURIComponent(window.location.pathname.split('/').pop() || '');
+    // NFC 매칭
+    const toNFC = s => (String.prototype.normalize ? s.normalize('NFC') : s);
+    const slidesN = slides.map(toNFC);
+    let idx = slidesN.indexOf(toNFC(current));
+
+    // 못 찾았을 때도 UX 안전하게 0으로 보정
+    if (idx < 0) idx = 0;
+
+    function go(i) {
+      const target = slides[(i + slides.length) % slides.length];
+      if (target) window.location.href = target;
+    }
+    function next() { go(idx + 1); }
+    function prev() { go(idx - 1); }
+
+    window.addEventListener('keydown', function (e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const editable = e.target && (e.target.isContentEditable || ['input','textarea','select'].includes(tag));
+      if (editable) return;
+
+      if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+      else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') { e.preventDefault(); go(0); }
+      else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+      const interactive = e.target.closest && e.target.closest('a,button,input,textarea,select,video,audio,label,svg');
+      if (!interactive) next();
+    });
+
+    const hud = document.createElement('div');
+    hud.setAttribute('data-slide-hud', '1');
+    Object.assign(hud.style, {
+      position: 'fixed', right: '16px', bottom: '12px',
+      padding: '6px 10px', fontSize: '13px', lineHeight: '1.2',
+      borderRadius: '10px', background: 'rgba(0,0,0,0.35)', color: '#fff',
+      backdropFilter: 'blur(3px)', zIndex: 9999, userSelect: 'none', pointerEvents: 'none'
+    });
+    hud.textContent = ((idx + 1) + ' / ' + slides.length) + '  •  ← / → or click';
+    document.body.appendChild(hud);
+
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = slides[(idx + 1) % slides.length];
+    document.head.appendChild(link);
+
+  } catch (err) {
+    console && console.warn && console.warn('Slide nav error:', err);
+  }
+})();
+</script>
+<!-- SLIDES_NAV_END -->
+</body>
+</html>

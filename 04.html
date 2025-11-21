@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DX/AX의 구성 요소와 작동 원리</title>
+    <style>
+        * {
+            margin: 0; 
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+            overflow: hidden;
+            background: #0a1628;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #0a0f1b;
+        }
+        
+        /* 컨텐츠 영역 제한 */
+        .content-area {
+            width: 1920px;
+            height: 1080px;
+            position: relative;
+            max-width: 100vw;
+            max-height: 100vh;
+        }
+        
+        /* 반응형 스케일링 */
+        @media screen {
+            .content-area {
+                transform-origin: center center;
+                transform: scale(min(calc(100vw / 1920), calc(100vh / 1080)));
+            }
+        }
+        
+        /* 배경 파도 애니메이션 */
+        .wave-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.15;
+        }
+        
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 150, 255, 0.1) 50%, transparent 70%);
+            animation: wave-motion 20s infinite ease-in-out;
+        }
+        
+        .wave:nth-child(2) {
+            animation-delay: -5s;
+            opacity: 0.5;
+        }
+        
+        .wave:nth-child(3) {
+            animation-delay: -10s;
+            opacity: 0.3;
+        }
+        
+        @keyframes wave-motion {
+            0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            33% { transform: translate(-45%, -55%) scale(1.1) rotate(120deg); }
+            66% { transform: translate(-55%, -45%) scale(0.9) rotate(240deg); }
+        }
+        
+        /* AI 네트워크 노드 */
+        .ai-nodes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .node {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(0, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            animation: float 10s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-10px); }
+            75% { transform: translateY(-10px) translateX(20px); }
+        }
+        
+        /* 데이터 플로우 라인 */
+        .data-flow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+        
+        .flow-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00e5ff, transparent);
+            animation: flowMove 10s linear infinite;
+        }
+        
+        .flow-line:nth-child(1) { top: 20%; width: 300px; animation-duration: 8s; }
+        .flow-line:nth-child(2) { top: 40%; width: 400px; animation-duration: 10s; animation-delay: -2s; }
+        .flow-line:nth-child(3) { top: 60%; width: 350px; animation-duration: 9s; animation-delay: -4s; }
+        .flow-line:nth-child(4) { top: 80%; width: 450px; animation-duration: 11s; animation-delay: -6s; }
+        
+        @keyframes flowMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(calc(100% + 100px)); }
+        }
+        
+        /* 메인 콘텐츠 */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 80px 100px;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .page-title {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 80px;
+            background: linear-gradient(135deg, #ffffff 0%, #00e5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+        
+        /* 4개 원형 컴포넌트 */
+        .components-grid {
+            display: flex;
+            justify-content: center;
+            gap: 100px;
+            margin-bottom: 50px;
+            width: 100%;
+        }
+        
+        .component-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeInScale 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .component-item:nth-child(1) { animation-delay: 0.2s; }
+        .component-item:nth-child(2) { animation-delay: 0.4s; }
+        .component-item:nth-child(3) { animation-delay: 0.6s; }
+        .component-item:nth-child(4) { animation-delay: 0.8s; }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .component-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        
+        .component-circle:hover {
+            transform: scale(1.1);
+        }
+        
+        .component-circle.data {
+            background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+            box-shadow: 0 10px 40px rgba(76, 175, 80, 0.4);
+        }
+        
+        .component-circle.network {
+            background: linear-gradient(135deg, #00BCD4 0%, #26C6DA 100%);
+            box-shadow: 0 10px 40px rgba(0, 188, 212, 0.4);
+        }
+        
+        .component-circle.ai {
+            background: linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%);
+            box-shadow: 0 10px 40px rgba(156, 39, 176, 0.4);
+        }
+        
+        .component-circle.physical {
+            background: linear-gradient(135deg, #FF9800 0%, #FFB74D 100%);
+            box-shadow: 0 10px 40px rgba(255, 152, 0, 0.4);
+        }
+        
+        .component-icon {
+            font-size: 70px;
+        }
+        
+        .component-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+        
+        .component-desc {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        /* 화살표 */
+        .arrow-down {
+            font-size: 48px;
+            color: #00e5ff;
+            margin-bottom: 50px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* 비교 박스 */
+        .comparison-container {
+            display: flex;
+            gap: 60px;
+            width: 100%;
+            max-width: 1600px;
+            justify-content: center;
+        }
+        
+        .comparison-box {
+            flex: 1;
+            padding: 40px 50px;
+            border-radius: 20px;
+            border: 2px solid;
+            animation: fadeInUp 1s ease-out 1s backwards;
+        }
+        
+        .comparison-box.local {
+            background: linear-gradient(135deg, rgba(255, 193, 193, 0.1), rgba(255, 138, 138, 0.05));
+            border-color: rgba(255, 138, 138, 0.4);
+        }
+        
+        .comparison-box.global {
+            background: linear-gradient(135deg, rgba(200, 255, 220, 0.1), rgba(130, 255, 170, 0.05));
+            border-color: rgba(130, 255, 170, 0.4);
+        }
+        
+        .comparison-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .comparison-box.local .comparison-title {
+            color: #ff8a8a;
+        }
+        
+        .comparison-box.global .comparison-title {
+            color: #82ffaa;
+        }
+        
+        .comparison-content {
+            font-size: 22px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+        }
+        
+        .comparison-subtitle {
+            font-size: 18px;
+            margin-top: 15px;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+        
+        /* 플로팅 Digital@Sea 텍스트 */
+        .floating-text {
+            position: absolute;
+            font-size: 200px;
+            font-weight: 900;
+            color: rgba(0, 255, 255, 0.05);
+            animation: floatText 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        .floating-text.left {
+            top: 20%;
+            left: -50px;
+        }
+        
+        .floating-text.right {
+            bottom: 20%;
+            right: -50px;
+            animation-delay: -7.5s;
+        }
+        
+        @keyframes floatText {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="content-area">
+            <!-- 배경 효과들 -->
+            <div class="wave-background">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+                        
+            <div class="data-flow">
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+            </div>
+            
+            <div class="ai-nodes">
+                <div class="node" style="top: 15%; left: 20%; animation-delay: 0s;"></div>
+                <div class="node" style="top: 25%; right: 25%; animation-delay: -2s;"></div>
+                <div class="node" style="bottom: 30%; left: 15%; animation-delay: -4s;"></div>
+                <div class="node" style="bottom: 20%; right: 20%; animation-delay: -6s;"></div>
+                <div class="node" style="top: 50%; left: 10%; animation-delay: -8s;"></div>
+                <div class="node" style="top: 40%; right: 15%; animation-delay: -10s;"></div>
+            </div>
+            
+            <div class="floating-ax left">AX@MARITIME</div>
+            <div class="floating-ax right">AX@MARITIME</div>
+            
+            <!-- 메인 콘텐츠 -->
+            <div class="content-wrapper">
+                <h1 class="page-title">DX/AX의 구성 요소와 작동 원리</h1>
+                
+                <!-- 4개 컴포넌트 -->
+                <div class="components-grid">
+                    <div class="component-item">
+                        <div class="component-circle data">
+                            <div class="component-icon">📊</div>
+                        </div>
+                        <div class="component-name">데이터</div>
+                        <div class="component-desc">파편화된 정보의<br>디지털 소스화</div>
+                    </div>
+                    
+                    <div class="component-item">
+                        <div class="component-circle network">
+                            <div class="component-icon">🔗</div>
+                        </div>
+                        <div class="component-name">통신망</div>
+                        <div class="component-desc">분산된 세계의<br>실시간 연결</div>
+                    </div>
+                    
+                    <div class="component-item">
+                        <div class="component-circle ai">
+                            <div class="component-icon">🧠</div>
+                        </div>
+                        <div class="component-name">AI</div>
+                        <div class="component-desc">데이터 기반<br>사고와 조율</div>
+                    </div>
+                    
+                    <div class="component-item">
+                        <div class="component-circle physical">
+                            <div class="component-icon">⚙️</div>
+                        </div>
+                        <div class="component-name">물리환경</div>
+                        <div class="component-desc">선박·장비·사람<br>실제 작동</div>
+                    </div>
+                </div>
+                
+                <!-- 화살표 -->
+                <div class="arrow-down">▼</div>
+                
+                <!-- 비교 박스 -->
+                <div class="comparison-container">
+                    <div class="comparison-box local">
+                        <div class="comparison-title">기존: 지역적 최적화</div>
+                        <div class="comparison-content">
+                            경험과 감에 의존<br>
+                            분산되고 파편화된 정보<br>
+                            <div class="comparison-subtitle">Local Optimization</div>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-box global">
+                        <div class="comparison-title">전환: 광역 최적화</div>
+                        <div class="comparison-content">
+                            데이터·연결·사고·작동<br>
+                            통합되고 연결된 체계<br>
+                            <div class="comparison-subtitle">Global Optimization</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- SLIDES_NAV_BEGIN -->
+<script>
+(function () {
+  try {
+    const slides = [
+      "01.html",
+      "02.html",
+      "03.html",
+      "04.html",
+      "05.html",
+      "06.html",
+      "07.html",
+      "08.html",
+      "09.html",
+      "10.html",
+      "11.html",
+      "12.html",
+      "13.html",
+      "14.html",
+      "15.html",
+      "16.html",
+      "17.html",
+      "18.html",
+      "19.html"
+    ];
+
+    const current = decodeURIComponent(window.location.pathname.split('/').pop() || '');
+    // NFC 매칭
+    const toNFC = s => (String.prototype.normalize ? s.normalize('NFC') : s);
+    const slidesN = slides.map(toNFC);
+    let idx = slidesN.indexOf(toNFC(current));
+
+    // 못 찾았을 때도 UX 안전하게 0으로 보정
+    if (idx < 0) idx = 0;
+
+    function go(i) {
+      const target = slides[(i + slides.length) % slides.length];
+      if (target) window.location.href = target;
+    }
+    function next() { go(idx + 1); }
+    function prev() { go(idx - 1); }
+
+    window.addEventListener('keydown', function (e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const editable = e.target && (e.target.isContentEditable || ['input','textarea','select'].includes(tag));
+      if (editable) return;
+
+      if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+      else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') { e.preventDefault(); go(0); }
+      else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+      const interactive = e.target.closest && e.target.closest('a,button,input,textarea,select,video,audio,label,svg');
+      if (!interactive) next();
+    });
+
+    const hud = document.createElement('div');
+    hud.setAttribute('data-slide-hud', '1');
+    Object.assign(hud.style, {
+      position: 'fixed', right: '16px', bottom: '12px',
+      padding: '6px 10px', fontSize: '13px', lineHeight: '1.2',
+      borderRadius: '10px', background: 'rgba(0,0,0,0.35)', color: '#fff',
+      backdropFilter: 'blur(3px)', zIndex: 9999, userSelect: 'none', pointerEvents: 'none'
+    });
+    hud.textContent = ((idx + 1) + ' / ' + slides.length) + '  •  ← / → or click';
+    document.body.appendChild(hud);
+
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = slides[(idx + 1) % slides.length];
+    document.head.appendChild(link);
+
+  } catch (err) {
+    console && console.warn && console.warn('Slide nav error:', err);
+  }
+})();
+</script>
+<!-- SLIDES_NAV_END -->
+</body>
+</html>

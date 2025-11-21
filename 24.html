@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>해양수산 데이터 지식그래프의 필요성</title>
+    <style>
+        * {
+            margin: 0; 
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+            overflow: hidden;
+            background: #0a1628;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #0a0f1b;
+        }
+        
+        /* 컨텐츠 영역 제한 */
+        .content-area {
+            width: 1920px;
+            height: 1080px;
+            position: relative;
+            max-width: 100vw;
+            max-height: 100vh;
+        }
+        
+        /* 반응형 스케일링 */
+        @media screen {
+            .content-area {
+                transform-origin: center center;
+                transform: scale(min(calc(100vw / 1920), calc(100vh / 1080)));
+            }
+        }
+        
+        /* 배경 파도 애니메이션 */
+        .wave-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.15;
+        }
+        
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 150, 255, 0.1) 50%, transparent 70%);
+            animation: wave-motion 20s infinite ease-in-out;
+        }
+        
+        .wave:nth-child(2) {
+            animation-delay: -5s;
+            opacity: 0.5;
+        }
+        
+        .wave:nth-child(3) {
+            animation-delay: -10s;
+            opacity: 0.3;
+        }
+        
+        @keyframes wave-motion {
+            0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            33% { transform: translate(-45%, -55%) scale(1.1) rotate(120deg); }
+            66% { transform: translate(-55%, -45%) scale(0.9) rotate(240deg); }
+        }
+        
+        /* 디지털 그리드 */
+        .digital-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 183, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 183, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-move 20s linear infinite;
+        }
+        
+        @keyframes grid-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* AI 네트워크 노드 */
+        .ai-nodes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .node {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(0, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            animation: float 10s infinite ease-in-out;
+        }
+        
+        .node::after {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.3), transparent);
+            transform-origin: left center;
+            animation: connect 8s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-10px); }
+            75% { transform: translateY(-10px) translateX(20px); }
+        }
+        
+        @keyframes connect {
+            0%, 100% { opacity: 0; transform: rotate(0deg) scaleX(0); }
+            50% { opacity: 1; transform: rotate(360deg) scaleX(1); }
+        }
+        
+        /* 플로팅 AX 텍스트 */
+        .floating-ax {
+            position: absolute;
+            font-size: 200px;
+            font-weight: 900;
+            color: rgba(0, 255, 255, 0.05);
+            animation: floatAX 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        .floating-ax.left {
+            top: 20%;
+            left: -50px;
+        }
+        
+        .floating-ax.right {
+            bottom: 20%;
+            right: -50px;
+            animation-delay: -7.5s;
+        }
+        
+        @keyframes floatAX {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+        
+        /* 데이터 플로우 라인 */
+        .data-flow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+        
+        .flow-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00e5ff, transparent);
+            animation: flowMove 10s linear infinite;
+        }
+        
+        .flow-line:nth-child(1) { top: 20%; width: 300px; animation-duration: 8s; }
+        .flow-line:nth-child(2) { top: 40%; width: 400px; animation-duration: 10s; animation-delay: -2s; }
+        .flow-line:nth-child(3) { top: 60%; width: 350px; animation-duration: 9s; animation-delay: -4s; }
+        .flow-line:nth-child(4) { top: 80%; width: 450px; animation-duration: 11s; animation-delay: -6s; }
+        
+        @keyframes flowMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(calc(100% + 100px)); }
+        }
+
+        /* 메인 콘텐츠 */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            text-align: left;
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 50px;
+            animation: fadeInUp 2s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 60px;
+            flex: 1;
+            margin-top: 17px;
+        }
+        
+        /* 왼쪽 설명 섹션 */
+        .left-section {
+            padding: 40px;
+            animation: slideRight 1s ease-out;
+        }
+
+        .problem-box {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 5px solid #ff6b6b;
+            padding: 40px;
+            margin-bottom: 32px;
+            border-radius: 8px;
+            animation: fadeIn 0.8s ease-out 0.3s backwards;
+        }
+
+        .problem-title {
+            font-size: 28px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .problem-text {
+            font-size: 20px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .solution-box {
+            background: rgba(79, 195, 247, 0.1);
+            border-left: 5px solid #4fc3f7;
+            padding: 40px;
+            border-radius: 8px;
+            animation: fadeIn 0.8s ease-out 0.6s backwards;
+        }
+
+        .solution-title {
+            font-size: 28px;
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .solution-text {
+            font-size: 20px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* 오른쪽 지식그래프 섹션 */
+        .right-section {
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .knowledge-graph {
+            position: relative;
+            width: 100%;
+            height: 90%;
+            animation: fadeInScale 1s ease-out 0.5s backwards;
+        }
+
+        /* 중앙 Water Temperature 노드 */
+        .central-node {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 170px;
+            height: 170px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 0 40px rgba(255, 107, 107, 0.8);
+            z-index: 10;
+            animation: pulse 2s infinite;
+            text-align: center;  /* 추가: 텍스트 가운데 정렬 */
+            line-height: 1.2;    /* 추가: 줄 간격 조정 */
+            padding: 10px 20px;  /* 추가: 내부 여백 */
+        }
+
+        /* 주변 노드들 */
+        .graph-node {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(100, 181, 246, 0.6);
+            border-radius: 12px;
+            padding: 24px 36px;
+            font-size: 17px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: fadeInScale 0.6s ease-out backwards;
+            white-space: nowrap;
+        }
+
+        .graph-node:hover {
+            transform: scale(1.1);
+            background: rgba(100, 181, 246, 0.2);
+            border-color: #64b5f6;
+            box-shadow: 0 0 24px rgba(100, 181, 246, 0.6);
+            z-index: 20;
+        }
+
+        /* 노드 위치 */
+        .graph-node-1 { top: 10%; left: 50%; transform: translateX(-50%); animation-delay: 0.7s; }
+        .graph-node-2 { top: 25%; right: 10%; animation-delay: 0.8s; }
+        .graph-node-3 { top: 44%; right: 5%; animation-delay: 0.9s; }
+        .graph-node-4 { bottom: 25%; right: 10%; animation-delay: 1.0s; }
+        .graph-node-5 { bottom: 10%; left: 50%; transform: translateX(-50%); animation-delay: 1.1s; }
+        .graph-node-6 { bottom: 25%; left: 10%; animation-delay: 1.2s; }
+        .graph-node-7 { top: 44%; left: 5%; animation-delay: 1.3s; }
+        .graph-node-8 { top: 25%; left: 10%; animation-delay: 1.4s; }
+
+        /* 하단 인사이트 */
+        .insight-box {
+            position: absolute;
+            bottom: 32px;
+            left: 48%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #1565c0, #42a5f5);
+            padding: 28px 56px;
+            border-radius: 50px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 0 32px rgba(33, 150, 243, 0.6);
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 2s forwards;
+            white-space: nowrap;
+        }
+
+        /* 애니메이션 정의 */
+        @keyframes slideRight {
+            from { opacity: 0; transform: translateX(-40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 24px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        @keyframes flowData {
+            0% { opacity: 0; transform: translate(0, 0); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                opacity: 0; 
+                transform: translate(var(--end-x), var(--end-y));
+            }
+        }
+
+        /* 관계 설명 라벨 */
+        .relation-label {
+            position: absolute;
+            background: rgba(255, 215, 61, 0.9);
+            color: #0a0f1b;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 2.2s forwards;
+            pointer-events: none;
+        }
+
+        /* 매우 작은 화면에서의 추가 조정 */
+        @media (max-width: 1600px) {
+            .content-area {
+                transform: scale(calc(100vw / 2560));
+            }
+        }
+
+        @media (max-height: 700px) {
+            .content-area {
+                transform: scale(calc(100vh / 896));
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- 컨텐츠 영역 제한 -->
+        <div class="content-area">
+            <!-- 배경 효과들 -->
+            <div class="wave-background">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+                        
+            <div class="data-flow">
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+            </div>
+            
+            <div class="ai-nodes">
+                <div class="node" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+                <div class="node" style="top: 30%; right: 20%; animation-delay: -3s;"></div>
+                <div class="node" style="bottom: 35%; left: 12%; animation-delay: -6s;"></div>
+                <div class="node" style="bottom: 25%; right: 18%; animation-delay: -9s;"></div>
+                <div class="node" style="top: 55%; left: 8%; animation-delay: -12s;"></div>
+                <div class="node" style="top: 45%; right: 10%; animation-delay: -15s;"></div>
+            </div>
+            
+            <div class="floating-ax left">AX@MARITIME</div>
+            <div class="floating-ax right">AX@MARITIME</div>
+            
+            <!-- 메인 콘텐츠 -->
+            <div class="content-wrapper">
+                <div class="main-content">
+
+                    <!-- 왼쪽 설명 섹션 -->
+                    <div class="left-section">
+                        <div class="problem-box">
+                            <h2 class="problem-title">🔴 단순 데이터 임베딩의 한계</h2>
+                            <p class="problem-text">
+                                같은 '수온' 데이터라도 플랫폼마다 의미가 다름<br>
+                                • 해수욕장 개장 기준<br>
+                                • 양식장 용존산소 영향<br>
+                                • 수산물 가격 변동 요인<br>
+                                • 해양재난 지표
+                            </p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h2 class="solution-title">🔵 지식그래프 기반 시스템</h2>
+                            <p class="solution-text">
+                                <strong>인과관계를 명확히 정의</strong><br>
+                                • 데이터 간 영향/인과/완화 관계<br>
+                                • 도메인 특화 맥락 정보 포함<br>
+                                • 진정한 해양수산 지식 시스템 구축
+                            </p>
+                        </div>
+                    </div>
+    
+                    <!-- 오른쪽 지식그래프 비주얼 -->
+                    <div class="right-section">
+                        <div class="knowledge-graph">
+                            <!-- 중앙 노드 -->
+                            <div class="central-node">수온</div>
+
+                            <!-- 주변 Influence 노드들 -->
+                            <div class="graph-node graph-node-1">🏖️ 해수욕장<br>개장</div>
+                            <div class="graph-node graph-node-2">🐟 양식장<br>용존산소</div>
+                            <div class="graph-node graph-node-3">💰 수산물<br>가격</div>
+                            <div class="graph-node graph-node-4">🌊 태풍<br>재해</div>
+                            <div class="graph-node graph-node-5">🦠 노로바이러스</div>
+                            <div class="graph-node graph-node-6">🧊 북극<br>항로</div>
+                            <div class="graph-node graph-node-7">🎣 어장<br>변화</div>
+                            <div class="graph-node graph-node-8">🏪 지역<br>경제</div>
+
+                            <!-- 관계 라벨 -->
+                            <div class="relation-label" style="top: 30%; left: 50%; transform: translateX(-50%);">영향</div>
+                            <div class="relation-label" style="top: 50%; right: 25%;">원인</div>
+                            <div class="relation-label" style="bottom: 30%; left: 30%;">연관</div>
+
+                            <!-- SVG로 연결선 그리기 -->
+                            <svg style="position: absolute; width: 100%; height: 100%; pointer-events: none;">
+                                <!-- 중앙 Water Temperature에서 각 노드로 연결선 -->
+                                <line x1="50%" y1="50%" x2="50%" y2="20%" 
+                                    stroke="rgba(100, 181, 246, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="1.5s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="50%" x2="85%" y2="30%" 
+                                    stroke="rgba(100, 181, 246, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="1.6s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="50%" x2="90%" y2="50%" 
+                                    stroke="rgba(255, 107, 107, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="1.7s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="50%" x2="85%" y2="70%" 
+                                    stroke="rgba(100, 181, 246, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="1.8s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="50%" x2="50%" y2="80%" 
+                                    stroke="rgba(255, 215, 61, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="1.9s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="50%" x2="15%" y2="70%" 
+                                    stroke="rgba(100, 181, 246, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="2.0s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="50%" x2="10%" y2="50%" 
+                                    stroke="rgba(100, 181, 246, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="2.1s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="50%" x2="15%" y2="30%" 
+                                    stroke="rgba(255, 215, 61, 0.4)" stroke-width="2" 
+                                    stroke-dasharray="5,5" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.8" dur="0.5s" begin="2.2s" fill="freeze"/>
+                                </line>
+
+                                <!-- 노드 간 직접 연결선 -->
+                                <line x1="50%" y1="20%" x2="15%" y2="30%" 
+                                    stroke="rgba(255, 215, 61, 0.3)" stroke-width="1.5" 
+                                    stroke-dasharray="3,3" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.6" dur="0.5s" begin="2.5s" fill="freeze"/>
+                                </line>
+                                
+                                <line x1="50%" y1="20%" x2="90%" y2="50%" 
+                                    stroke="rgba(255, 215, 61, 0.3)" stroke-width="1.5" 
+                                    stroke-dasharray="3,3" opacity="0">
+                                    <animate attributeName="opacity" from="0" to="0.6" dur="0.5s" begin="2.6s" fill="freeze"/>
+                                </line>
+                            </svg>
+
+                        </div>
+
+                        <!-- 하단 인사이트 -->
+                        <div class="insight-box">
+                            ✨ 데이터 개체 + 인과관계 = 해양수산 특화 지식 시스템
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- SLIDES_NAV_BEGIN -->
+<script>
+(function () {
+  try {
+    const slides = [
+      "01.html",
+      "02.html",
+      "03.html",
+      "04.html",
+      "05.html",
+      "06.html",
+      "07.html",
+      "08.html",
+      "09.html",
+      "10.html",
+      "11.html",
+      "12.html",
+      "13.html",
+      "14.html",
+      "15.html",
+      "16.html",
+      "17.html",
+      "18.html",
+      "19.html",
+      "20.html",
+      "21.html",
+      "22.html",
+      "23.html",
+      "24.html",
+      "25.html",
+      "26.html",
+      "27.html",
+      "28.html",
+      "29.html"
+    ];
+
+    const current = decodeURIComponent(window.location.pathname.split('/').pop() || '');
+    // NFC 매칭
+    const toNFC = s => (String.prototype.normalize ? s.normalize('NFC') : s);
+    const slidesN = slides.map(toNFC);
+    let idx = slidesN.indexOf(toNFC(current));
+
+    // 못 찾았을 때도 UX 안전하게 0으로 보정
+    if (idx < 0) idx = 0;
+
+    function go(i) {
+      const target = slides[(i + slides.length) % slides.length];
+      if (target) window.location.href = target;
+    }
+    function next() { go(idx + 1); }
+    function prev() { go(idx - 1); }
+
+    window.addEventListener('keydown', function (e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const editable = e.target && (e.target.isContentEditable || ['input','textarea','select'].includes(tag));
+      if (editable) return;
+
+      if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+      else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') { e.preventDefault(); go(0); }
+      else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+      const interactive = e.target.closest && e.target.closest('a,button,input,textarea,select,video,audio,label,svg');
+      if (!interactive) next();
+    });
+
+    const hud = document.createElement('div');
+    hud.setAttribute('data-slide-hud', '1');
+    Object.assign(hud.style, {
+      position: 'fixed', right: '16px', bottom: '12px',
+      padding: '6px 10px', fontSize: '13px', lineHeight: '1.2',
+      borderRadius: '10px', background: 'rgba(0,0,0,0.35)', color: '#fff',
+      backdropFilter: 'blur(3px)', zIndex: 9999, userSelect: 'none', pointerEvents: 'none'
+    });
+    hud.textContent = ((idx + 1) + ' / ' + slides.length) + '  •  ← / → or click';
+    document.body.appendChild(hud);
+
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = slides[(idx + 1) % slides.length];
+    document.head.appendChild(link);
+
+  } catch (err) {
+    console && console.warn && console.warn('Slide nav error:', err);
+  }
+})();
+</script>
+<!-- SLIDES_NAV_END -->
+</body>
+</html>

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>해양항만 AX 실증센터</title>
+    <style>
+        * {
+            margin: 0; 
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+            overflow: hidden;
+            background: #0a1628;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #0a0f1b;
+        }
+        
+        /* 컨텐츠 영역 - 1920x1080에 맞게 조정 */
+        .content-area {
+            width: 1920px;
+            height: 1080px;
+            position: relative;
+            max-width: 100vw;
+            max-height: 100vh;
+        }
+        
+        /* 반응형 스케일링 */
+        @media screen {
+            .content-area {
+                transform-origin: center center;
+                transform: scale(min(calc(100vw / 1920), calc(100vh / 1080)));
+            }
+        }
+        
+        /* 배경 파도 애니메이션 */
+        .wave-background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.15;
+        }
+        
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 150, 255, 0.1) 50%, transparent 70%);
+            animation: wave-motion 20s infinite ease-in-out;
+        }
+        
+        .wave:nth-child(2) {
+            animation-delay: -5s;
+            opacity: 0.5;
+        }
+        
+        .wave:nth-child(3) {
+            animation-delay: -10s;
+            opacity: 0.3;
+        }
+        
+        @keyframes wave-motion {
+            0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            33% { transform: translate(-45%, -55%) scale(1.1) rotate(120deg); }
+            66% { transform: translate(-55%, -45%) scale(0.9) rotate(240deg); }
+        }
+        
+        /* 디지털 그리드 */
+        .digital-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 183, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 183, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: grid-move 20s linear infinite;
+        }
+        
+        @keyframes grid-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* AI 네트워크 노드 */
+        .ai-nodes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .node {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(0, 255, 255, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            animation: float 10s infinite ease-in-out;
+        }
+        
+        .node::after {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.3), transparent);
+            transform-origin: left center;
+            animation: connect 8s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-10px); }
+            75% { transform: translateY(-10px) translateX(20px); }
+        }
+        
+        @keyframes connect {
+            0%, 100% { opacity: 0; transform: rotate(0deg) scaleX(0); }
+            50% { opacity: 1; transform: rotate(360deg) scaleX(1); }
+        }
+        
+        /* 플로팅 AX 텍스트 */
+        .floating-ax {
+            position: absolute;
+            font-size: 250px;
+            font-weight: 900;
+            color: rgba(0, 255, 255, 0.05);
+            animation: floatAX 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        .floating-ax.left {
+            top: 20%;
+            left: -50px;
+        }
+        
+        .floating-ax.right {
+            bottom: 20%;
+            right: -50px;
+            animation-delay: -7.5s;
+        }
+        
+        @keyframes floatAX {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+        
+        /* 데이터 플로우 라인 */
+        .data-flow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+        }
+        
+        .flow-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00e5ff, transparent);
+            animation: flowMove 10s linear infinite;
+        }
+        
+        .flow-line:nth-child(1) { top: 20%; width: 300px; animation-duration: 8s; }
+        .flow-line:nth-child(2) { top: 40%; width: 400px; animation-duration: 10s; animation-delay: -2s; }
+        .flow-line:nth-child(3) { top: 60%; width: 350px; animation-duration: 9s; animation-delay: -4s; }
+        .flow-line:nth-child(4) { top: 80%; width: 450px; animation-duration: 11s; animation-delay: -6s; }
+        
+        @keyframes flowMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(calc(100% + 100px)); }
+        }
+
+        /* 메인 콘텐츠 */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 50px;
+            animation: fadeInUp 2s ease-out;
+            gap: 40px;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 20px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .main-title {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Partner 로고 */
+        .partner-logos {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .partner-box {
+            text-align: center;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            animation: fadeIn 1s ease-out 0.5s backwards;
+        }
+
+        .partner-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 2px;
+        }
+
+        .partner-name {
+            font-size: 26px;
+            font-weight: 700;
+            color: #ffd93d;
+        }
+
+        .collab-symbol {
+            font-size: 36px;
+            color: #64b5f6;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        /* 메인 컨텐츠 */
+        .main-content {
+            height: calc(100% - 120px);
+            display: grid;
+            grid-template-rows: 1fr auto;
+            gap: 8px;
+        }
+
+        /* 시스템 아키텍처 */
+        .system-architecture {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            padding: 0 15px;
+            height: 100%;
+            align-items: stretch;
+        }
+
+        /* 왼쪽: 지식그래프 구축 */
+        .knowledge-section {
+            animation: slideRight 1s ease-out 0.3s backwards;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: #64b5f6;
+            margin-bottom: 8px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .knowledge-flow {
+            background: rgba(33, 150, 243, 0.1);
+            border: 2px solid rgba(33, 150, 243, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .knowledge-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 18px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .knowledge-item:hover {
+            transform: translateX(6px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .knowledge-icon {
+            font-size: 36px;
+        }
+
+        .arrow-down {
+            text-align: center;
+            font-size: 28px;
+            color: #ffd93d;
+            margin: 4px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(4px); }
+        }
+
+        /* 중앙: 데이터 인프라 */
+        .infrastructure-section {
+            animation: fadeInScale 1.2s ease-out 0.5s backwards;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .infra-core {
+            background: linear-gradient(135deg, rgba(21, 101, 192, 0.2), rgba(66, 165, 245, 0.2));
+            border: 2px solid rgba(100, 181, 246, 0.4);
+            border-radius: 30px;
+            padding: 20px;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* 3D 서버 그래픽 */
+        .server-visual {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            flex-grow: 1;
+            align-items: center;
+        }
+
+        .server-unit {
+            background: linear-gradient(180deg, #1565c0, #0d47a1);
+            border: 2px solid rgba(100, 181, 246, 0.5);
+            border-radius: 15px;
+            padding: 8px 10px;
+            text-align: center;
+            position: relative;
+            animation: serverFloat 3s infinite ease-in-out;
+            animation-delay: calc(var(--delay) * 0.3s);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes serverFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .server-icon {
+            font-size: 50px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 8px rgba(255, 217, 61, 0.5));
+        }
+
+        .server-label {
+            font-size: 30px;
+            font-weight: 600;
+            color: #ffd93d;
+            margin-bottom: 4px;
+        }
+
+        .server-spec {
+            font-size: 22px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 자원 공유 섹션 */
+        .resource-sharing {
+            background: rgba(255, 217, 61, 0.1);
+            border: 2px solid #ffd93d;
+            border-radius: 20px;
+            padding: 8px 15px;
+            text-align: center;
+        }
+
+        .sharing-title {
+            font-size: 30px;
+            font-weight: 700;
+            color: #ffd93d;
+            margin-bottom: 6px;
+        }
+
+        .sharing-desc {
+            font-size: 22px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .sharing-highlight {
+            color: #64b5f6;
+            font-weight: 600;
+        }
+
+        /* 오른쪽: 산업 AX 구현 */
+        .business-section {
+            animation: slideLeft 1s ease-out 0.3s backwards;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .business-flow {
+            background: rgba(255, 217, 61, 0.1);
+            border: 2px solid rgba(255, 217, 61, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .business-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 18px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .business-item:hover {
+            transform: translateX(-6px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .business-icon {
+            font-size: 36px;
+        }
+
+        /* 기대 효과 */
+        .outcome-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            animation: slideUp 0.8s ease-out 1.5s backwards;
+        }
+
+        .outcome-box {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .outcome-box:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .outcome-icon {
+            font-size: 52px;
+            margin-bottom: 8px;
+        }
+
+        .outcome-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: #64b5f6;
+            margin-bottom: 6px;
+        }
+
+        .outcome-desc {
+            font-size: 22px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+        }
+
+        /* 애니메이션 */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideRight {
+            from { opacity: 0; transform: translateX(-38px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideLeft {
+            from { opacity: 0; transform: translateX(38px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 데이터 입자 */
+        .data-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd93d;
+            border-radius: 50%;
+            animation: particleFlow 5s infinite linear;
+        }
+
+        @keyframes particleFlow {
+            0% { transform: translate(0, 0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translate(300px, 0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- 컨텐츠 영역 제한 -->
+        <div class="content-area">
+            <!-- 배경 효과들 -->
+            <div class="wave-background">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+                        
+            <div class="data-flow">
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+                <div class="flow-line"></div>
+            </div>
+            
+            <div class="ai-nodes">
+                <div class="node" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+                <div class="node" style="top: 30%; right: 20%; animation-delay: -3s;"></div>
+                <div class="node" style="bottom: 35%; left: 12%; animation-delay: -6s;"></div>
+                <div class="node" style="bottom: 25%; right: 18%; animation-delay: -9s;"></div>
+                <div class="node" style="top: 55%; left: 8%; animation-delay: -12s;"></div>
+                <div class="node" style="top: 45%; right: 10%; animation-delay: -15s;"></div>
+            </div>
+            
+            <div class="floating-ax left">AX@MARITIME</div>
+            <div class="floating-ax right">AX@MARITIME</div>
+            
+            <!-- 메인 콘텐츠 -->
+            <div class="content-wrapper">
+
+                <div class="header-section">
+                    <h1 class="main-title">해양항만 AX 실증센터(26~28)</h1>
+                    <div class="partner-logos">
+                        <div class="partner-box">
+                            <div class="partner-name">부산광역시</div>
+                        </div>
+                        <div class="collab-symbol">🤝</div>
+                        <div class="partner-box">
+                            <div class="partner-name">해양수산부</div>
+                        </div>
+                    </div>
+                </div> 
+                
+                <div class="main-content">
+                    <!-- 시스템 아키텍처 -->
+                    <div class="system-architecture">
+                        <!-- 왼쪽: 지식그래프 구축 -->
+                        <div class="knowledge-section">
+                            <h3 class="section-title">
+                                <span>📊</span>
+                                <span>지식그래프 구축</span>
+                            </h3>
+                            <div class="knowledge-flow">
+                                <div class="knowledge-item">
+                                    <span class="knowledge-icon">🌊</span>
+                                    <span>해양 데이터</span>
+                                </div>
+                                <div class="arrow-down">+</div>
+                                <div class="knowledge-item">
+                                    <span class="knowledge-icon">🐟</span>
+                                    <span>수산 데이터</span>
+                                </div>
+                                <div class="arrow-down">+</div>
+                                <div class="knowledge-item">
+                                    <span class="knowledge-icon">🚢</span>
+                                    <span>해운·항만 데이터</span>
+                                </div>
+                                <div class="arrow-down">↓</div>
+                                <div class="knowledge-item" style="background: rgba(255, 217, 61, 0.2); border: 2px solid #ffd93d;">
+                                    <span class="knowledge-icon">🧠</span>
+                                    <span><strong>해양수산 특화<br>지식 시스템</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 중앙: 데이터 인프라 -->
+                        <div class="infrastructure-section">
+                            <h3 class="section-title">
+                                <span>⚡</span>
+                                <span>해양수산 데이터 및 AI 인프라 거점</span>
+                            </h3>
+                            <div class="infra-core">
+                                <!-- 서버 비주얼 -->
+                                <div class="server-visual">
+                                    <div class="server-unit" style="--delay: 0;">
+                                        <div class="server-icon">💾</div>
+                                        <div class="server-label">GPU 클러스터</div>
+                                        <div class="server-spec">고성능 연산 및 학습 능력</div>
+                                    </div>
+                                    <div class="server-unit" style="--delay: 1;">
+                                        <div class="server-icon">🗄️</div>
+                                        <div class="server-label">스토리지</div>
+                                        <div class="server-spec">가공데이터 저장</div>
+                                    </div>
+                                    <div class="server-unit" style="--delay: 2;">
+                                        <div class="server-icon">🔗</div>
+                                        <div class="server-label">지식 DB</div>
+                                        <div class="server-spec">온톨로지 기반</div>
+                                    </div>
+                                </div>
+
+                                <!-- 자원 공유 플랫폼 -->
+                                <div class="resource-sharing">
+                                    <div class="sharing-title">🎯 데이터-AI연산자원 공유 플랫폼</div>
+                                    <div class="sharing-desc">
+                                        <span class="sharing-highlight">온프레미스 해양수산 지식체계 구축</span><br>
+                                        해양수산 기업/기관/대학 <span class="sharing-highlight">AI 연산 자원 공유</span><br>
+                                        산·학·연 협력 및 혁신 생태계 조성
+                                    </div>
+                                </div>
+
+                                <!-- 데이터 입자 -->
+                                <div class="data-particle" style="top: 20%; left: 0;"></div>
+                                <div class="data-particle" style="top: 40%; left: 0; animation-delay: 1s;"></div>
+                                <div class="data-particle" style="top: 60%; left: 0; animation-delay: 2s;"></div>
+                            </div>
+                        </div>
+
+                        <!-- 오른쪽: 산업 AX 구현 -->
+                        <div class="business-section">
+                            <h3 class="section-title">
+                                <span>🚀</span>
+                                <span>산업 AX 구현</span>
+                            </h3>
+                            <div class="business-flow">
+                                <div class="business-item">
+                                    <span class="business-icon">💡</span>
+                                    <span>신규 서비스 개발</span>
+                                </div>
+                                <div class="arrow-down">↓</div>
+                                <div class="business-item">
+                                    <span class="business-icon">🔧</span>
+                                    <span>AI 솔루션 실증</span>
+                                </div>
+                                <div class="arrow-down">↓</div>
+                                <div class="business-item">
+                                    <span class="business-icon">📈</span>
+                                    <span>비즈니스 혁신</span>
+                                </div>
+                                <div class="arrow-down">↓</div>
+                                <div class="business-item" style="background: rgba(100, 181, 246, 0.2); border: 2px solid #64b5f6;">
+                                    <span class="business-icon">🏆</span>
+                                    <span><strong>해양산업<br>디지털 전환</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 기대 효과 -->
+                    <div class="outcome-section">
+                        <div class="outcome-box">
+                            <div class="outcome-icon">🏢</div>
+                            <div class="outcome-title">기업 지원</div>
+                            <div class="outcome-desc">중소·스타트업<br>AI 인프라 제공</div>
+                        </div>
+                        <div class="outcome-box">
+                            <div class="outcome-icon">🔬</div>
+                            <div class="outcome-title">R&D 활성화</div>
+                            <div class="outcome-desc">산학연 공동 연구<br>실증 허브</div>
+                        </div>
+                        <div class="outcome-box">
+                            <div class="outcome-icon">🌍</div>
+                            <div class="outcome-title">데이터 주권</div>
+                            <div class="outcome-desc">국가 해양 데이터<br>자주적 관리</div>
+                        </div>
+                        <div class="outcome-box">
+                            <div class="outcome-icon">⚡</div>
+                            <div class="outcome-title">산업 혁신</div>
+                            <div class="outcome-desc">해양수산 분야<br>완전 자율화</div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+<!-- SLIDES_NAV_BEGIN -->
+<script>
+(function () {
+  try {
+    const slides = [
+      "01.html",
+      "02.html",
+      "03.html",
+      "04.html",
+      "05.html",
+      "06.html",
+      "07.html",
+      "08.html",
+      "09.html",
+      "10.html",
+      "11.html",
+      "12.html",
+      "13.html",
+      "14.html",
+      "15.html",
+      "16.html",
+      "17.html",
+      "18.html",
+      "19.html",
+      "20.html",
+      "21.html",
+      "22.html",
+      "23.html",
+      "24.html",
+      "25.html",
+      "26.html",
+      "27.html",
+      "28.html",
+      "29.html"
+    ];
+
+    const current = decodeURIComponent(window.location.pathname.split('/').pop() || '');
+    // NFC 매칭
+    const toNFC = s => (String.prototype.normalize ? s.normalize('NFC') : s);
+    const slidesN = slides.map(toNFC);
+    let idx = slidesN.indexOf(toNFC(current));
+
+    // 못 찾았을 때도 UX 안전하게 0으로 보정
+    if (idx < 0) idx = 0;
+
+    function go(i) {
+      const target = slides[(i + slides.length) % slides.length];
+      if (target) window.location.href = target;
+    }
+    function next() { go(idx + 1); }
+    function prev() { go(idx - 1); }
+
+    window.addEventListener('keydown', function (e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const editable = e.target && (e.target.isContentEditable || ['input','textarea','select'].includes(tag));
+      if (editable) return;
+
+      if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); }
+      else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') { e.preventDefault(); go(0); }
+      else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+      const interactive = e.target.closest && e.target.closest('a,button,input,textarea,select,video,audio,label,svg');
+      if (!interactive) next();
+    });
+
+    const hud = document.createElement('div');
+    hud.setAttribute('data-slide-hud', '1');
+    Object.assign(hud.style, {
+      position: 'fixed', right: '16px', bottom: '12px',
+      padding: '6px 10px', fontSize: '13px', lineHeight: '1.2',
+      borderRadius: '10px', background: 'rgba(0,0,0,0.35)', color: '#fff',
+      backdropFilter: 'blur(3px)', zIndex: 9999, userSelect: 'none', pointerEvents: 'none'
+    });
+    hud.textContent = ((idx + 1) + ' / ' + slides.length) + '  •  ← / → or click';
+    document.body.appendChild(hud);
+
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = slides[(idx + 1) % slides.length];
+    document.head.appendChild(link);
+
+  } catch (err) {
+    console && console.warn && console.warn('Slide nav error:', err);
+  }
+})();
+</script>
+<!-- SLIDES_NAV_END -->
+</body>
+</html>
